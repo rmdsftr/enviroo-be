@@ -35,3 +35,6 @@ func errConflict(msg string, data map[string]interface{}) *ServiceError {
 func errInternal(msg string) *ServiceError {
 	return &ServiceError{Code: http.StatusInternalServerError, Message: msg}
 }
+func errUnprocessable(msg string, data map[string]interface{}) *ServiceError {
+	return &ServiceError{Code: http.StatusUnprocessableEntity, Message: msg, Data: data}
+}

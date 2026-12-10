@@ -152,6 +152,9 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB, cfStorage *storage.CloudflareStorag
 		nasabahController := controllers.NewNasabahController(nasabahSvc, bankSvc)
 		nasabah.POST("/add-nasabah", allAdmin, nasabahController.AddNewNasabah)
 		nasabah.POST("/add-nasabah-from-old-user", allAdmin, nasabahController.AddNewNasabahOldUser)
+		nasabah.GET("/template-import", allAdmin, nasabahController.DownloadTemplateImportNasabah)
+		nasabah.POST("/import-excel/preview", allAdmin, nasabahController.PreviewImportNasabah)
+		nasabah.POST("/import-excel", allAdmin, nasabahController.ImportNasabah)
 		nasabah.GET("/get-afiliasi", adminBSI, nasabahController.GetAfiliasi)
 		nasabah.DELETE("/:nasabah_id", superadminAndAdmin, nasabahController.DeleteNasabah)
 	}

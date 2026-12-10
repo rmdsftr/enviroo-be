@@ -140,3 +140,27 @@ func (m *MockNasabahRepo) DeleteNasabah(tx *gorm.DB, nasabah *models.Nasabah) er
 	args := m.Called(tx, nasabah)
 	return args.Error(0)
 }
+
+func (m *MockNasabahRepo) FindUsersByIDs(userIDs []string) ([]models.User, error) {
+	args := m.Called(userIDs)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]models.User), args.Error(1)
+}
+
+func (m *MockNasabahRepo) FindUsersByEmails(emails []string) ([]models.User, error) {
+	args := m.Called(emails)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]models.User), args.Error(1)
+}
+
+func (m *MockNasabahRepo) FindNasabahByUserIDs(userIDs []string) ([]models.Nasabah, error) {
+	args := m.Called(userIDs)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]models.Nasabah), args.Error(1)
+}

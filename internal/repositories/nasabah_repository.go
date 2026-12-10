@@ -224,3 +224,30 @@ func (r *NasabahRepo) GetDetailNasabah(nasabahID string) (*DetailNasabahRow, err
 		First(&result).Error
 	return &result, err
 }
+
+func (r *NasabahRepo) FindUsersByIDs(userIDs []string) ([]models.User, error) {
+	if len(userIDs) == 0 {
+		return nil, nil
+	}
+	var users []models.User
+	err := r.db.Where("user_id IN ?", userIDs).Find(&users).Error
+	return users, err
+}
+
+func (r *NasabahRepo) FindUsersByEmails(emails []string) ([]models.User, error) {
+	if len(emails) == 0 {
+		return nil, nil
+	}
+	var users []models.User
+	err := r.db.Where("email IN ?", emails).Find(&users).Error
+	return users, err
+}
+
+func (r *NasabahRepo) FindNasabahByUserIDs(userIDs []string) ([]models.Nasabah, error) {
+	if len(userIDs) == 0 {
+		return nil, nil
+	}
+	var rows []models.Nasabah
+	err := r.db.Where("user_id IN ?", userIDs).Find(&rows).Error
+	return rows, err
+}

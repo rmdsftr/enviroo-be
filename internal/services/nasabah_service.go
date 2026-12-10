@@ -21,6 +21,9 @@ type NasabahRepoIface interface {
 	CountNasabahAktif(userID string) (int64, error)
 	CountNasabahPendingDiBankLain(userID, bankID string) (int64, error)
 	FindNasabahByUserAndBank(userID, bankID string) (*models.Nasabah, error)
+	FindUsersByIDs(userIDs []string) ([]models.User, error)
+	FindUsersByEmails(emails []string) ([]models.User, error)
+	FindNasabahByUserIDs(userIDs []string) ([]models.Nasabah, error)
 
 	CreateUser(tx *gorm.DB, user *models.User) error
 	CreateNasabah(tx *gorm.DB, nasabah *models.Nasabah) error
@@ -73,6 +76,8 @@ type pendaftaranNasabah struct {
 type NasabahService interface {
 	DaftarNasabahBaru(in DaftarNasabahBaruInput) (*models.Nasabah, error)
 	DaftarNasabahUserLama(in DaftarNasabahUserLamaInput) (*models.Nasabah, error)
+	ValidasiImportNasabah(in ImportNasabahInput) (*HasilValidasiImport, error)
+	ImportNasabah(in ImportNasabahInput) (*HasilImportNasabah, error)
 	HapusNasabah(nasabahID string) error
 	GetProfilNasabah(nasabahID string) (*repositories.ProfilNasabahRow, error)
 	GetDetailNasabah(nasabahID string) (*repositories.DetailNasabahRow, error)
@@ -350,9 +355,12 @@ func (s *nasabahService) buatRekeningAwal(tx *gorm.DB, nasabahID, adminID string
 	return nil
 }
 
-func (s *nasabahService) kirimEmailAktivasi(email, nama, namaBank, otp string, expiredAt time.Time) {
+func (s *nasabahService) bodyEmailAktivasi(nama, namaBank, otp string, expiredAt time.Time) string {
 	paragraf := fmt.Sprintf("Terima kasih telah mendaftar sebagai Nasabah di <b>%s</b>. Untuk menyelesaikan proses aktivasi akun, gunakan kode OTP berikut:", namaBank)
-	body := mailer.BuildOTPEmail(nama, paragraf, otp, "24 jam",
+	return mailer.BuildOTPEmail(nama, paragraf, otp, "24 jam",
 		"Mohon untuk tidak membagikan kode OTP ini ke siapapun.", expiredAt, infoInstall(s.install))
-	kirimEmailAsync(s.mailer, email, "Aktivasi Akun Nasabah Enviroo", body)
+}
+
+func (s *nasabahService) kirimEmailAktivasi(email, nama, namaBank, otp string, expiredAt time.Time) {
+	kirimEmailAsync(s.mailer, email, subjekEmailAktivasiNasabah, s.bodyEmailAktivasi(nama, namaBank, otp, expiredAt))
 }
