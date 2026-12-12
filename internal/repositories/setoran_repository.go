@@ -186,3 +186,25 @@ func (r *SetoranRepo) UpsertStokSampah(tx *gorm.DB, bankID, sampahID string, qty
 func (r *SetoranRepo) CreateTabunganSampah(tx *gorm.DB, t *models.TabunganSampah) error {
 	return tx.Create(t).Error
 }
+
+func (r *SetoranRepo) FindJadwalSetoranAwal(tx *gorm.DB, bankID, namaJadwal string, tanggal time.Time) (*models.Jadwal, error) {
+	var j models.Jadwal
+	err := tx.Where("bank_id = ? AND jenis_jadwal = ? AND is_rutin = false AND nama_jadwal_spesial = ? AND tanggal = ?",
+		bankID, models.JadwalPenimbangan, namaJadwal, tanggal).
+		First(&j).Error
+	return &j, err
+}
+
+func (r *SetoranRepo) CreateJadwal(tx *gorm.DB, j *models.Jadwal) error {
+	return tx.Create(j).Error
+}
+
+func (r *SetoranRepo) FindPenimbanganJadwalTanggal(tx *gorm.DB, jadwalID string, tanggal time.Time) (*models.Penimbangan, error) {
+	var p models.Penimbangan
+	err := tx.Where("jadwal_id = ? AND tanggal_sesi = ?", jadwalID, tanggal).First(&p).Error
+	return &p, err
+}
+
+func (r *SetoranRepo) CreatePenimbangan(tx *gorm.DB, p *models.Penimbangan) error {
+	return tx.Create(p).Error
+}

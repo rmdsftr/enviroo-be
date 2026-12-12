@@ -369,6 +369,8 @@ func SetupRoutes(r *gin.Engine, db *gorm.DB, cfStorage *storage.CloudflareStorag
 		setoran.POST("/input/:penimbangan_id/:nasabah_id/:admin_id", petugasAll, setoranController.InputSetoranNasabah)
 		setoran.GET("/detail/:setoran_id", setoranController.DetailSetoranNasabah)
 		setoran.GET("/riwayat/:nasabah_id", sameNasabah, setoranController.ListRiwayatSetoranNasabah)
+		setoran.POST("/awal/sesi/:bank_id", allAdmin, bankParamOrBSI, setoranController.SiapkanSesiSetoranAwal)
+		setoran.POST("/awal/input/:bank_id/:nasabah_id", allAdmin, bankParamOrBSI, setoranController.InputSetoranAwalNasabah)
 	}
 
 	dashboardRepo := repositories.NewDashboardRepo(db)

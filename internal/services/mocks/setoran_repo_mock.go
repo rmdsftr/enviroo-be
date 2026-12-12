@@ -1,6 +1,8 @@
 package mocks
 
 import (
+	"time"
+
 	"enviroo-be/internal/models"
 	"enviroo-be/internal/repositories"
 
@@ -114,5 +116,31 @@ func (m *MockSetoranRepo) UpsertStokSampah(tx *gorm.DB, bankID, sampahID string,
 
 func (m *MockSetoranRepo) CreateTabunganSampah(tx *gorm.DB, t *models.TabunganSampah) error {
 	args := m.Called(tx, t)
+	return args.Error(0)
+}
+
+func (m *MockSetoranRepo) FindJadwalSetoranAwal(tx *gorm.DB, bankID, namaJadwal string, tanggal time.Time) (*models.Jadwal, error) {
+	args := m.Called(tx, bankID, namaJadwal, tanggal)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*models.Jadwal), args.Error(1)
+}
+
+func (m *MockSetoranRepo) CreateJadwal(tx *gorm.DB, j *models.Jadwal) error {
+	args := m.Called(tx, j)
+	return args.Error(0)
+}
+
+func (m *MockSetoranRepo) FindPenimbanganJadwalTanggal(tx *gorm.DB, jadwalID string, tanggal time.Time) (*models.Penimbangan, error) {
+	args := m.Called(tx, jadwalID, tanggal)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*models.Penimbangan), args.Error(1)
+}
+
+func (m *MockSetoranRepo) CreatePenimbangan(tx *gorm.DB, p *models.Penimbangan) error {
+	args := m.Called(tx, p)
 	return args.Error(0)
 }

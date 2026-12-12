@@ -29,6 +29,10 @@ type SetoranRepoIface interface {
 	CreateDetailSetoran(tx *gorm.DB, d *models.DetailSetoranNasabah) error
 	UpsertStokSampah(tx *gorm.DB, bankID, sampahID string, qty float64) error
 	CreateTabunganSampah(tx *gorm.DB, t *models.TabunganSampah) error
+	FindJadwalSetoranAwal(tx *gorm.DB, bankID, namaJadwal string, tanggal time.Time) (*models.Jadwal, error)
+	CreateJadwal(tx *gorm.DB, j *models.Jadwal) error
+	FindPenimbanganJadwalTanggal(tx *gorm.DB, jadwalID string, tanggal time.Time) (*models.Penimbangan, error)
+	CreatePenimbangan(tx *gorm.DB, p *models.Penimbangan) error
 }
 
 type ItemSetoranReq struct {
@@ -72,6 +76,8 @@ type SetoranService interface {
 	Verifikasi(qrData, adminID string) *VerifikasiResult
 	Preview(penimbanganID, nasabahID string, items []ItemSetoranReq) (*PreviewSetoranResult, error)
 	Input(penimbanganID, nasabahID, adminID, via, buktiURL string, items []ItemSetoranReq) (*InputSetoranResult, error)
+	SiapkanSesiSetoranAwal(bankID, adminID string) (*SesiSetoranAwalResult, error)
+	InputSetoranAwal(in InputSetoranAwalInput) (*InputSetoranResult, error)
 	GetDetail(setoranID string) (*SetoranDetail, error)
 	GetRiwayat(nasabahID, startDate, endDate string) ([]repositories.RiwayatSetoranRow, error)
 }

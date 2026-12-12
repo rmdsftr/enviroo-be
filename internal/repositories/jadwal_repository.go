@@ -74,7 +74,9 @@ func (r *JadwalRepo) FindJadwal(tx *gorm.DB, jadwalID string) (*models.Jadwal, e
 
 func (r *JadwalRepo) ListJadwalBank(bankID string, jenis models.JadwalEnum) ([]models.Jadwal, error) {
 	var jadwals []models.Jadwal
-	err := r.db.Where("bank_id = ? AND jenis_jadwal = ?", bankID, jenis).Find(&jadwals).Error
+	err := r.db.Where("bank_id = ? AND jenis_jadwal = ? AND nama_jadwal_spesial IS DISTINCT FROM ?",
+		bankID, jenis, models.NamaJadwalSetoranAwal).
+		Find(&jadwals).Error
 	return jadwals, err
 }
 
@@ -83,7 +85,8 @@ func (r *JadwalRepo) ListJadwalBankWithNama(bankID string, jenis models.JadwalEn
 		Select("jadwal.*, b1.nama_bank AS bank_name, b2.nama_bank AS target_bank_name").
 		Joins("LEFT JOIN bank_sampah b1 ON b1.bank_id = jadwal.bank_id").
 		Joins("LEFT JOIN bank_sampah b2 ON b2.bank_id = jadwal.target_bank_id").
-		Where("jadwal.jenis_jadwal = ?", jenis)
+		Where("jadwal.jenis_jadwal = ?", jenis).
+		Where("jadwal.nama_jadwal_spesial IS DISTINCT FROM ?", models.NamaJadwalSetoranAwal)
 
 	if sebagaiTarget {
 		q = q.Where("jadwal.target_bank_id = ?", bankID)
@@ -113,6 +116,7 @@ func (r *JadwalRepo) ListSemuaJadwal(jenis models.JadwalEnum) ([]JadwalLengkapRo
 		Joins("JOIN bank_sampah b1 ON b1.bank_id = jadwal.bank_id").
 		Joins("LEFT JOIN bank_sampah b2 ON b2.bank_id = jadwal.target_bank_id").
 		Where("jadwal.jenis_jadwal = ?", jenis).
+		Where("jadwal.nama_jadwal_spesial IS DISTINCT FROM ?", models.NamaJadwalSetoranAwal).
 		Order("b1.nama_bank, b2.nama_bank, jadwal.created_at").
 		Scan(&rows).Error
 	return rows, err

@@ -587,7 +587,7 @@ func (lc *LaporanController) DownloadLaporanNasabah(c *gin.Context) {
 
 	type nasabahRow struct {
 		NasabahID     string    `gorm:"column:nasabah_id"`
-		NIK           string    `gorm:"column:nik"`
+		IDPengguna    string    `gorm:"column:id_pengguna"`
 		Nama          string    `gorm:"column:nama"`
 		Email         string    `gorm:"column:email"`
 		NomorRekening string    `gorm:"column:nomor_rekening"`
@@ -598,7 +598,7 @@ func (lc *LaporanController) DownloadLaporanNasabah(c *gin.Context) {
 	if err := lc.DB.WithContext(c.Request.Context()).Raw(`
 		SELECT
 			n.nasabah_id,
-			n.user_id      AS nik,
+			n.user_id      AS id_pengguna,
 			u.nama,
 			u.email,
 			n.nomor_rekening,
@@ -732,7 +732,7 @@ func (lc *LaporanController) DownloadLaporanNasabah(c *gin.Context) {
 	}
 
 	tableHeaderRow := infoStartRow + len(infoRows) + 1
-	headers := []string{"No", "Nasabah ID", "NIK", "Nama Nasabah", "Email", "No. Rekening", "Tanggal Bergabung", "Status"}
+	headers := []string{"No", "Nasabah ID", "ID Pengguna", "Nama Nasabah", "Email", "No. Rekening", "Tanggal Bergabung", "Status"}
 	cols := []string{"A", "B", "C", "D", "E", "F", "G", "H"}
 	for i, h := range headers {
 		cell := fmt.Sprintf("%s%d", cols[i], tableHeaderRow)
@@ -757,7 +757,7 @@ func (lc *LaporanController) DownloadLaporanNasabah(c *gin.Context) {
 		f.SetCellValue(sheet, fmt.Sprintf("B%d", rowIdx), d.NasabahID)
 		f.SetCellStyle(sheet, fmt.Sprintf("B%d", rowIdx), fmt.Sprintf("B%d", rowIdx), bSt)
 
-		f.SetCellValue(sheet, fmt.Sprintf("C%d", rowIdx), d.NIK)
+		f.SetCellValue(sheet, fmt.Sprintf("C%d", rowIdx), d.IDPengguna)
 		f.SetCellStyle(sheet, fmt.Sprintf("C%d", rowIdx), fmt.Sprintf("C%d", rowIdx), bcSt)
 
 		f.SetCellValue(sheet, fmt.Sprintf("D%d", rowIdx), d.Nama)

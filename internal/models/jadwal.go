@@ -22,6 +22,8 @@ const (
 	JadwalPengangkutan JadwalEnum = "pengangkutan"
 )
 
+const NamaJadwalSetoranAwal = "Input setoran awal nasabah"
+
 type Jadwal struct {
 	JadwalID string `gorm:"type:varchar(15);primaryKey" json:"jadwal_id"`
 	BankID   string `gorm:"type:varchar(9);not null;index" json:"bank_id"`

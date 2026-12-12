@@ -138,3 +138,52 @@ func (sc *SetoranController) ListRiwayatSetoranNasabah(c *gin.Context) {
 		"data":    rows,
 	})
 }
+
+func (sc *SetoranController) SiapkanSesiSetoranAwal(c *gin.Context) {
+	bankID := c.Param("bank_id")
+
+	var body struct {
+		AdminID string `json:"admin_id" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	result, err := sc.Svc.SiapkanSesiSetoranAwal(bankID, body.AdminID)
+	if err := handleServiceError(c, err); err != nil {
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Sesi setoran awal siap digunakan",
+		"data":    result,
+	})
+}
+
+func (sc *SetoranController) InputSetoranAwalNasabah(c *gin.Context) {
+	var body struct {
+		AdminID string                    `json:"admin_id" binding:"required"`
+		Items   []services.ItemSetoranReq `json:"items"    binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	result, err := sc.Svc.InputSetoranAwal(services.InputSetoranAwalInput{
+		BankID:    c.Param("bank_id"),
+		NasabahID: c.Param("nasabah_id"),
+		AdminID:   body.AdminID,
+		Items:     body.Items,
+	})
+	if err := handleServiceError(c, err); err != nil {
+		return
+	}
+
+	c.JSON(http.StatusCreated, gin.H{
+		"message":    "Setoran awal berhasil dicatat",
+		"setoran_id": result.SetoranID,
+		"total_item": result.TotalItem,
+	})
+}
